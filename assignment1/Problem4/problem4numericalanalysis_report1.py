@@ -63,12 +63,12 @@ f[1,2:Ny-2]=20*np.sin(1.5*hx*np.pi+np.pi)*np.sin(np.pi*gridpointsy[2:Ny-2]*hy)+u
 f[Nx-1,2:Ny-2]=20*np.sin(1.5*(Nx-1)*hx*np.pi+np.pi)*np.sin(np.pi*gridpointsy[2:Ny-2]*hy)+uright[2:Ny-2]/hx**2
 
 print(np.size(f))
-flexiord=np.reshape(f[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+flexiord=np.reshape(f[1:Nx,1:Ny],(Nx-1)*(Ny-1),order='F')
 
 # solving the equation
 
 u=la.spsolve(L,flexiord)
-usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+usol=np.reshape(u,(Ny-1,Nx-1))
 plt.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
 plt.title('Solution  2D-Poisson')
 plt.xlabel('$x$')

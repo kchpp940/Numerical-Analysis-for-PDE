@@ -7,6 +7,7 @@ Created on Wed Feb  5 12:02:28 2020
 import numpy as np
 import matplotlib.pyplot as plt
 from utils import SparseMatrices as spm
+import warnings
 
 a=0
 b=16
@@ -15,6 +16,34 @@ d=8
 alpha=1
 ti=0
 tf=40
+DIVERGENCE_THRESHOLD=1e10
+
+
+def check_numerical_health(u):
+    if np.any(np.isnan(u)):
+        return False, "NaN detected in solution"
+    if np.any(np.isinf(u)):
+        return False, "Inf detected in solution"
+    if np.max(np.abs(u)) > DIVERGENCE_THRESHOLD:
+        return False, f"Solution diverged, max |u|={np.max(np.abs(u)):.2e}"
+    return True, None
+
+
+def explicit_solve(L, k1, u0, dt, Nx, Ny, current_time):
+    n = (Nx - 1) * (Ny - 1)
+    ones_vec = np.ones(n)
+    
+    healthy, reason = check_numerical_health(u0)
+    if not healthy:
+        return None, False, f"{reason} at start of time step", current_time
+    
+    u1 = u0 + dt * (-L * u0 + k1 * u0 * (ones_vec - u0))
+    
+    healthy, reason = check_numerical_health(u1)
+    if not healthy:
+        return None, False, f"{reason} at time step", current_time
+    
+    return u1, True, None, None
 
 # definition function k
 
@@ -65,19 +94,38 @@ for h in hs:
     plt.colorbar() #orientation="horizontal"
     plt.show()
     t1=time.time()
+    solver_successful = True
+    failure_reason = None
+    failure_time = None
     for t in ts[1:]:
-        u1=u0+dt*(-L*u0+k1 * u0 *(np.ones((Nx-1)*(Ny-1))-u0))   
-        if (np.abs(t-1)<dt/2 or np.abs(t-2)<dt/2 or np.abs(t-3)<dt/2 or np.abs(t-5)<dt/2 or np.abs(t-10)<dt/2 or np.abs(t-20)<dt/2 or np.abs(t-40)<dt):
-            u1sol=np.reshape(u1,newshape=(Ny-1,Nx-1))
-            plt.imshow(u1sol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
-            plt.title('Fisher equation FE solution t= %4.3f s' %t)
+        if not solver_successful:
+            break
+        
+        u1, solver_successful, failure_reason, failure_time = explicit_solve(
+            L, k1, u0, dt, Nx, Ny, t
+        )
+        
+        if not solver_successful:
+            break
+        
+        u0 = u1
+        
+        if (np.abs(t-1)<dt/2 or np.abs(t-2)<dt/2 or np.abs(t-3)<dt/2 or 
+            np.abs(t-5)<dt/2 or np.abs(t-10)<dt/2 or np.abs(t-20)<dt/2 or np.abs(t-40)<dt):
+            u1sol = np.reshape(u1, newshape=(Ny-1, Nx-1))
+            plt.imshow(u1sol, extent=[np.min(x), np.max(x), np.min(y), np.max(y)], 
+                      origin='lower', interpolation='none')
+            plt.title(f'Fisher equation FE solution t={t:.3f} s')
             plt.xlabel('$x$')
             plt.ylabel('$y$')
-            plt.colorbar() #orientation="horizontal"
+            plt.colorbar()
             plt.show()
-        u0=u1
+    
+    if not solver_successful:
+        warnings.warn(f"Simulation stopped early at t={failure_time:.3f}s: {failure_reason}")
+        print(f"Simulation stopped early at t={failure_time:.3f}s due to numerical issues.")
     t2 = time.time()
-    print(t2-t1)
+    print(t2 - t1)
 
 
 

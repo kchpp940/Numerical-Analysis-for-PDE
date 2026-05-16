@@ -4,10 +4,6 @@ Created on Wed Feb  5 12:02:28 2020
 
 @author: Cristopher Morales Ubal
 """
-import runpy
-import os
-runpy.run_path(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '_init_path.py'))
-
 import numpy as np
 import matplotlib.pyplot as plt
 from utils import SparseMatrices as spm

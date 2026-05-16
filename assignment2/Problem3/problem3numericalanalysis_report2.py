@@ -4,10 +4,6 @@ Created on Sun Feb  2 14:39:59 2020
 
 @author: Cristopher Morales Ubal
 """
-import runpy
-import os
-runpy.run_path(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '_init_path.py'))
-
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.sparse as sp

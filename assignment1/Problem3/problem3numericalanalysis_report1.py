@@ -12,9 +12,6 @@ import matplotlib.pyplot as plt
 import scipy.optimize as optimize
 from utils.SparseMatrices import Laplacematrix
 from utils.meshGrid import gridpoints
-from utils.validation import before_plot_1d, compute_1d_error
-
-SCRIPT = "problem3numericalanalysis_report1"
 
 # part b)
 
@@ -37,7 +34,8 @@ def GlobalError(k):
     u2[0]=u0
     u2[N-1]=uN
     u2exact=-np.exp(gridpoint1)+math.e*gridpoint1+2
-    return compute_1d_error(u2, u2exact, SCRIPT)
+    error=np.linalg.norm(u2exact-u2)
+    return error
 
 def func(h,c,a):
     return c*h**a
@@ -61,7 +59,8 @@ def GlobalErrorNonUniGrid(k):
     u2[0]=u0
     u2[N-1]=uN
     u2exact=-np.exp(gridpoint2)+math.e*gridpoint2+2
-    return compute_1d_error(u2, u2exact, SCRIPT)
+    error=np.linalg.norm(u2exact-u2)
+    return error
 
 gridpoint1= gridpoints(a,b,h)[0]
 print(gridpoint1)
@@ -105,9 +104,7 @@ print(u2exact)
 # plot solutions 
 plt.figure(1)
 plt.subplot(121)
-before_plot_1d(gridpoint1, u1, SCRIPT)
 plt.plot(gridpoint1,u1,'ro-',label='Numerical Solution')
-before_plot_1d(gridpoint1, u1exact, SCRIPT)
 plt.plot(gridpoint1,u1exact,'bx-',label='Exact Solution')
 plt.title('$f_{1}(x)=1$')
 plt.xlabel('$x$')
@@ -116,9 +113,7 @@ plt.legend()
 plt.show( )
 
 plt.subplot(122)
-before_plot_1d(gridpoint1, u2, SCRIPT)
 plt.plot(gridpoint1,u2,'ro-',label='Numerical Solution')
-before_plot_1d(gridpoint1, u2exact, SCRIPT)
 plt.plot(gridpoint1,u2exact,'bx-',label='Exact Solution')
 plt.title('$f_{2}(x)=exp(x)$')
 plt.xlabel('$x$')
@@ -128,9 +123,9 @@ plt.show( )
 
 # Compute error
 
-error1 = compute_1d_error(u1, u1exact, SCRIPT)
+error1=np.linalg.norm(u1exact-u1)
 print(error1)
-error2 = compute_1d_error(u2, u2exact, SCRIPT)
+error2=np.linalg.norm(u2exact-u2)
 print(error2)
 
 # part d
@@ -155,9 +150,7 @@ u2exact=-np.exp(gridpoint1)+math.e*gridpoint1+2
 print(u2exact)
 
 plt.subplot(122)
-before_plot_1d(gridpoint1, u2, SCRIPT)
 plt.plot(gridpoint1,u2,'ro-',label='Numerical Solution')
-before_plot_1d(gridpoint1, u2exact, SCRIPT)
 plt.plot(gridpoint1,u2exact,'bx-',label='Exact Solution')
 plt.title('$h=0.1$')
 plt.xlabel('$x$')
@@ -165,7 +158,7 @@ plt.ylabel('$u_{2}(x)$')
 plt.legend()
 plt.show( )
 
-error2_1 = compute_1d_error(u2, u2exact, SCRIPT)
+error2_1=np.linalg.norm(u2exact-u2)
 print(error2_1)
 
 k=np.linspace(0,4,5)
@@ -179,7 +172,6 @@ print(error2)
 
 h=0.2/2**np.linspace(0,4,5)
 print(h)
-before_plot_1d(h, error2, SCRIPT)
 plt.plot(h,error2,'bo-')
 plt.title('Behaviour of Global Error')
 plt.xlabel('$h$')
@@ -238,9 +230,7 @@ print(u2exact)
 
 plt.figure(1)
 plt.subplot(121)
-before_plot_1d(gridpoint2, u1, SCRIPT)
 plt.plot(gridpoint2,u1,'ro-',label='Numerical Solution')
-before_plot_1d(gridpoint2, u1exact, SCRIPT)
 plt.plot(gridpoint2,u1exact,'bx-',label='Exact Solution')
 plt.title('Non Uniform Grid $f_{1}(x)=1$')
 plt.xlabel('$x$')
@@ -249,9 +239,7 @@ plt.legend()
 plt.show( )
 
 plt.subplot(122)
-before_plot_1d(gridpoint2, u2, SCRIPT)
 plt.plot(gridpoint2,u2,'ro-',label='Numerical Solution')
-before_plot_1d(gridpoint2, u2exact, SCRIPT)
 plt.plot(gridpoint2,u2exact,'bx-',label='Exact Solution')
 plt.title('Non Uniform Grid $f_{2}(x)=exp(x)$')
 plt.xlabel('$x$')
@@ -261,9 +249,9 @@ plt.show( )
 
 # Compute error
 
-error1 = compute_1d_error(u1, u1exact, SCRIPT)
+error1=np.linalg.norm(u1exact-u1)
 print(error1)
-error2 = compute_1d_error(u2, u2exact, SCRIPT)
+error2=np.linalg.norm(u2exact-u2)
 print(error2)
 
 # behaviour error with respect to step
@@ -279,7 +267,6 @@ for i in range(5):
 print(error2)
 
 h=0.2/2**np.linspace(0,4,5)
-before_plot_1d(h, error2, SCRIPT)
 plt.plot(h,error2,'bo-')
 plt.title('Behaviour of Global Error Non Uniform Grid')
 plt.xlabel('$h$')

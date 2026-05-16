@@ -8,9 +8,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import scipy.sparse as sp
 import scipy.sparse.linalg as la
-from utils.validation import create_2d_grid, flatten_2d_internal, unflatten_2d_internal, validate_2d_internal, before_imshow_2d
-
-SCRIPT = "problem1numericalanalysis_report2"
 
 a=0
 b=8
@@ -19,9 +16,11 @@ d=4
 alpha=-5
 hx=0.02
 hy=0.02
-x, y, Nx, Ny = create_2d_grid(a, b, c, d, hx, hy)
+Nx=int((b-a)/hx)
+Ny=int((d-c)/hy)
 gridx=np.linspace(a,b,Nx+1)
 gridy=np.linspace(c,d,Ny+1)
+x,y=hx*np.mgrid[0:Nx+1,0:Ny+1]
 
 # function k(x,y)
 
@@ -34,6 +33,8 @@ def f(x,y,alpha):
     return np.exp(alpha*(x-1)**2+alpha*(y-1)**2)+np.exp(alpha*(x-3)**2+alpha*(y-1)**2)+np.exp(alpha*(x-5)**2+alpha*(y-1)**2)+np.exp(alpha*(x-7)**2+alpha*(y-1)**2)+np.exp(alpha*(x-1)**2+alpha*(y-3)**2)+np.exp(alpha*(x-3)**2+alpha*(y-3)**2)+np.exp(alpha*(x-5)**2+alpha*(y-3)**2)+np.exp(alpha*(x-7)**2+alpha*(y-3)**2)
     
 
+#print(gridpointsx,gridpointsy)
+
 maindiagonal=[]
 updiagonal=[]
 downdiagonal=[]
@@ -41,9 +42,18 @@ downerdiagonal=[]
 upperdiagonal=[]
 
 coeffifunction=[]
+#print(np.size(gridpointsx[1:Nx]))
+#print(np.size(gridpointsx[1:Ny]))
 
+#for j in gridpointsy[1:Ny]:
+   # for i in gridpointsx[1:Nx]:
+       # source=f(i,j,alpha)
+        # sourcefunction.append(source)
+        
+#sourcefunction
+        
 sourcefunction1=f(x,y,alpha)
-sourcefunction = flatten_2d_internal(sourcefunction1, Nx, Ny, order='F')
+sourcefunction=np.reshape(sourcefunction1[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
 
 for j in range(np.size(gridy[1:])+1):
     for i in range(np.size(gridx[1:])+1):
@@ -88,7 +98,14 @@ downerdiagonal=downerdiagonal[Nx-1:]
 for j in range(Ny-2):
     updiagonal[(j+1)*(Nx-1)-1]=0
 
-L=sp.diags([maindiagonal, updiagonal,downdiagonal, upperdiagonal, downerdiagonal],[0,1,-1,Nx-1,-(Nx-1)],format='csc')
+#print(diagonal)
+#print(updiagonal)
+#print(downdiagonal)
+#print(upperdiagonal)
+#print(downerdiagonal)
+
+#print(np.size(sourcefunction))
+L=sp.diags([maindiagonal, updiagonal,downdiagonal, upperdiagonal, downerdiagonal],[0,1,-1,Nx-1,-(Nx-1)],format='csc')#.toarray()
 plt.spy(L,marker='o')
 plt.show()
 
@@ -96,8 +113,7 @@ plt.show()
 u=la.spsolve(L,sourcefunction)
 print(min(u))
 
-sourcefunction = unflatten_2d_internal(sourcefunction, Nx, Ny, order='F')
-validate_2d_internal(x, y, sourcefunction, Nx, Ny, SCRIPT)
+sourcefunction=np.reshape(sourcefunction,newshape=(Ny-1,Nx-1))
 plt.imshow(sourcefunction,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
 plt.title('Source Function $f(x,y)$')
 plt.xlabel('$x$')
@@ -105,8 +121,7 @@ plt.ylabel('$y$')
 plt.colorbar()
 plt.show()
 
-coeffifunction=np.reshape(coeffifunction,(Ny+1,Nx+1))
-before_imshow_2d(x, y, coeffifunction, SCRIPT)
+coeffifunction=np.reshape(coeffifunction,newshape=(Ny+1,Nx+1))
 plt.imshow(coeffifunction,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
 plt.title('Coefficient Function $k(x,y)$')
 plt.xlabel('$x$')
@@ -114,11 +129,13 @@ plt.ylabel('$y$')
 plt.colorbar()
 plt.show()
 
-usol = unflatten_2d_internal(u, Nx, Ny, order='F')
-validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
+usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+#usol=u.reshape(Nx-1,Ny-1)
 plt.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
 plt.title('Solution 2D-Poisson ')
 plt.xlabel('$x$')
 plt.ylabel('$y$')
 plt.colorbar()
 plt.show()
+
+

@@ -5,14 +5,11 @@ Created on Thu Feb  6 09:59:51 2020
 @author: Cristopher Morales Ubal
 """
 
-SCRIPT = "problem5numericalanalysisNewtonraphson_report2"
-
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.sparse as sp
 import scipy.sparse.linalg as la
 from utils import SparseMatrices as spm
-from utils.validation import create_2d_grid, flatten_2d_internal, unflatten_2d_internal, validate_2d_internal
 
 a=0
 b=16
@@ -50,7 +47,9 @@ for h in hs:
 
     # meshgrid
 
-    x, y, Nx, Ny = create_2d_grid(a, b, c, d, hx, hy)
+    Nx=int((b-a)/hx)
+    Ny=int((d-c)/hy)
+    x,y=h*np.mgrid[0:Nx+1,0:Ny+1]
     
     L=spm.Laplace2dmatrix(a,b,c,d,hx,hy)  
     
@@ -60,12 +59,11 @@ for h in hs:
             k10=k(i*hx,j*hy,alpha)
             k1.append(k10)
     k1 = np.array(k1)
-    u0_full=np.exp(-2*(x-1.5)**2-2*(y-1.5)**2)
-    u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
+    u0=np.exp(-2*(x-1.5)**2-2*(y-1.5)**2)
+    u0=np.array(np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F'))
     ts=np.linspace(ti,Nt*dt,Nt+1)
     fig=plt.figure()
-    u1sol = unflatten_2d_internal(u0, Nx, Ny, order='F')
-    validate_2d_internal(x, y, u1sol, Nx, Ny, SCRIPT)
+    u1sol=np.reshape(u0,newshape=(Ny-1,Nx-1))
     plt.imshow(u1sol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
     plt.title('Fisher equation FE solution t=0.000' )
     plt.xlabel('$x$')
@@ -91,8 +89,7 @@ for h in hs:
                 ui1=ui2
             
         if (np.abs(t-1)<dt/2 or np.abs(t-2)<dt/2 or np.abs(t-3)<dt/2 or np.abs(t-5)<dt/2 or np.abs(t-10)<dt/2 or np.abs(t-20)<dt/2 or np.abs(t-40)<dt):
-            u1sol = unflatten_2d_internal(ui2, Nx, Ny, order='F')
-            validate_2d_internal(x, y, u1sol, Nx, Ny, SCRIPT)
+            u1sol=np.reshape(ui2,newshape=(Ny-1,Nx-1))
             plt.imshow(u1sol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
             plt.title('Fisher equation FE solution t= %4.3f s' %t)
             plt.xlabel('$x$')

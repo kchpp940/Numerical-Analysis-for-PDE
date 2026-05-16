@@ -4,11 +4,13 @@ Created on Sun Feb  2 14:39:59 2020
 
 @author: Cristopher Morales Ubal
 """
+SCRIPT = "problem3numericalanalysis_report2"
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.sparse as sp
 import scipy.sparse.linalg as la
 from utils import SparseMatrices as spm
+from utils.validation import create_2d_grid, flatten_2d_internal, unflatten_2d_internal, validate_2d_internal
 
 a=0
 b=4
@@ -21,9 +23,7 @@ alpha=5
 
 # meshgrid
 
-Nx=int((b-a)/hx)
-Ny=int((d-c)/hy)
-x,y=hx*np.mgrid[0:Nx+1,0:Ny+1]
+x, y, Nx, Ny = create_2d_grid(a, b, c, d, hx, hy)
 
 L=spm.Laplace2dmatrix(a,b,c,d,hx,hy)
 
@@ -32,10 +32,10 @@ L=spm.Laplace2dmatrix(a,b,c,d,hx,hy)
 # forward euler solution
 
 #initial condition
-u0 = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
+u0_full = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
 
 # reshape
-u0=np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
 
 t0=0
 tf=0.15
@@ -48,8 +48,9 @@ fig1=plt.figure(figsize=(10,10))
 
 for t in range(1,Nt+2):
     u=u0+(dt*-L*u0)
-    usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+    usol = unflatten_2d_internal(u, Nx, Ny, order='F')
     if (j==int(0/dt) or j==int(0.045/dt) or j==int(0.09/dt) or j==int(0.15/dt)):
+        validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
         ax=fig1.add_subplot(2, 4, i+1)
         nb=ax.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
         plt.title('FDM-FE t= %4.3f s' %t1)
@@ -65,10 +66,10 @@ for t in range(1,Nt+2):
 
 #initial condition
 
-u0 = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
+u0_full = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
 
 # reshape
-u0=np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
 
 t0=0
 tf=0.15
@@ -79,8 +80,9 @@ j=0
 for t in range(1,Nt+2):
     A=sp.eye((Nx-1)*(Ny-1))+L*dt
     u=la.spsolve(A,u0)
-    usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+    usol = unflatten_2d_internal(u, Nx, Ny, order='F')
     if (j==int(0/dt) or j==int(0.045/dt) or j==int(0.09/dt) or j==int(0.15/dt)):
+        validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
         ax=fig1.add_subplot(2, 4, i+1)
         nb=ax.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
         plt.title('FDM-BE t= %4.3f s' %t1)
@@ -100,9 +102,9 @@ dts=[0.005,0.003,0.0015]
 for dt in dts:
     # forward euler solution
     #initial condition
-    u0 = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
+    u0_full = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
     # reshape
-    u0=np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+    u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
     t0=0
     tf=0.15
     Nt=int(tf/dt)
@@ -112,8 +114,9 @@ for dt in dts:
     fig1=plt.figure(figsize=(10,10))
     for t in range(1,Nt+2):
         u=u0+(dt*-L*u0)
-        usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+        usol = unflatten_2d_internal(u, Nx, Ny, order='F')
         if (j==int(0/dt) or j==int(0.045/dt) or j==int(0.09/dt) or j==int(0.15/dt)):
+            validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
             ax=fig1.add_subplot(2, 4, i+1)
             nb=ax.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
             plt.title('FDM-FE t= %4.3f s' %t1)
@@ -126,9 +129,9 @@ for dt in dts:
         j=j+1  
     # Backward euler solution
     #initial condition
-    u0 = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
+    u0_full = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
     # reshape
-    u0=np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+    u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
     dt1=0.015
     t0=0
     tf=0.15
@@ -138,8 +141,9 @@ for dt in dts:
     for t in range(1,Nt+2):
         A=sp.eye((Nx-1)*(Ny-1))+L*dt1
         u=la.spsolve(A,u0)
-        usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+        usol = unflatten_2d_internal(u, Nx, Ny, order='F')
         if (j==int(0/dt1) or j==int(0.045/dt1) or j==int(0.09/dt1) or j==int(0.15/dt1)):
+            validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
             ax=fig1.add_subplot(2, 4, i+1)
             nb=ax.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
             plt.title('FDM-BE t= %4.3f s' %t1)
@@ -164,15 +168,13 @@ import time
 for hx in hxs:
     dt=(hx**2)/4
     hy=hx
-    Nx=int((b-a)/hx)
-    Ny=int((d-c)/hy)
-    x,y=np.mgrid[0:(b-a):hx,0:(d-c):hy]
+    x, y, Nx, Ny = create_2d_grid(a, b, c, d, hx, hy)
     L=spm.Laplace2dmatrix(a,b,c,d,hx,hy)
     # forward euler solution
     #initial condition
-    u0 = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
+    u0_full = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
     # reshape
-    u0=np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+    u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
     t0=0
     tf=0.15
     Nt=int(tf/dt)
@@ -183,8 +185,9 @@ for hx in hxs:
     a1 = time.time()
     for t in range(1,Nt+2):
         u=u0+(dt*-L*u0)
-        usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+        usol = unflatten_2d_internal(u, Nx, Ny, order='F')
         if (j==int(0/dt) or j==int(0.045/dt) or j==int(0.09/dt) or j==int(0.15/dt)):
+            validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
             ax=fig1.add_subplot(2, 4, i+1)
             nb=ax.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
             plt.title('FDM-FE t= %4.3f s' %t1)
@@ -199,9 +202,9 @@ for hx in hxs:
     print(a2-a1)
     # Backward euler solution
     #initial condition
-    u0 = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
+    u0_full = np.exp(-alpha*(x-2)**2-alpha*(y-2)**2)
     # reshape
-    u0=np.reshape(u0[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+    u0 = flatten_2d_internal(u0_full, Nx, Ny, order='F')
     dt1=0.015
     t0=0
     tf=0.15
@@ -212,8 +215,9 @@ for hx in hxs:
     for t in range(1,Nt+2):
         A=sp.eye((Nx-1)*(Ny-1))+L*dt1
         u=la.spsolve(A,u0)
-        usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+        usol = unflatten_2d_internal(u, Nx, Ny, order='F')
         if (j==int(0/dt1) or j==int(0.045/dt1) or j==int(0.09/dt1) or j==int(0.15/dt1)):
+            validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
             ax=fig1.add_subplot(2, 4, i+1)
             nb=ax.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
             plt.title('FDM-BE t= %4.3f s' %t1)

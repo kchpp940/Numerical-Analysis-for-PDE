@@ -10,8 +10,8 @@ import numpy as np
 def meshgrid(a,b,c,d,hx,hy):
     Nx=int((b-a)/hx)
     Ny=int((d-c)/hy)
-    A=np.mgrid[0:Nx+1,0:Ny+1]   
-    return hx*A
+    X, Y = np.mgrid[0:Nx+1, 0:Ny+1]
+    return hx * X, hy * Y
 
 def gridpoints(a,b,h):
     N=int(((b-a)/h)+1)

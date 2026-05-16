@@ -7,16 +7,18 @@ Created on Sat Sep 28 06:09:52 2019
 
 import numpy as np
 import matplotlib.pyplot as plt 
+from utils.validation import create_1d_grid, before_plot_1d
+
+SCRIPT = "problem2numericalanalysis_report1"
 
 # part a) 
 
 L = 1.0
 h = 0.1 
-N = int((L/h)+1)
 u0 = 0.0 
 uN = 0.0 
 
-gridpoints = np.linspace(0.0,1.0,N) 
+gridpoints, N = create_1d_grid(0.0, L, h)
 print(gridpoints)
 
 # part d) 
@@ -50,11 +52,13 @@ print(eigenvectors)
 # plot of eigenvalues
 
 ima = np.zeros(9)
+before_plot_1d(eigenvalues, ima, SCRIPT)
 plt.plot(eigenvalues,ima,'bx',label='numerical')
+before_plot_1d(eigvalueoriginal, ima, SCRIPT)
 plt.plot(eigvalueoriginal,ima,'ro',label='Original Problem')
 plt.title('Eigenvalues')
-plt.xlabel(r'Re($λ_{i}$)')
-plt.ylabel(r'Im($λ_{i}$)')
+plt.xlabel(r'Re($\lambda_{i}$')
+plt.ylabel(r'Im($\lambda_{i}$')
 plt.legend()
 plt.show( )
 
@@ -65,13 +69,7 @@ sampleeigvector=np.zeros((N-2,N+1))
 k=0
 while k<N-2:
     sampleeigvector[k,:]=np.sin(np.pi*(k+1)*j/N)
+    before_plot_1d(j, sampleeigvector[k,:], SCRIPT)
     plt.plot(j,sampleeigvector[k,:])
     plt.show()
     k=k+1
-    
-    
-
-
-    
-    
-    

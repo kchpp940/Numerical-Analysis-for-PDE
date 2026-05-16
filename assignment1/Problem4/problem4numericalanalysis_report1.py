@@ -10,8 +10,10 @@ Created on Sat Oct 12 07:18:31 2019
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.sparse.linalg as la
-from utils.meshGrid import meshgrid as mg
 import utils.SparseMatrices as spm
+from utils.validation import create_2d_grid, flatten_2d_internal, unflatten_2d_internal, validate_2d_internal, before_imshow_2d
+
+SCRIPT = "problem4numericalanalysis_report1"
 
 a=0
 b=2
@@ -19,8 +21,6 @@ c=0
 d=1
 hx=0.02
 hy=0.02
-Nx=int((b-a)/hx)
-Ny=int((d-c)/hy)
 
 Dx=spm.sparsematrix(a,b,hx)
 Dy=spm.sparsematrix(c,d,hy)
@@ -29,9 +29,10 @@ plt.show()
 L=spm.Laplace2dmatrix(a,b,c,d,hx,hy)
 plt.spy(L,marker='o')
 plt.show()
-x,y=mg(a,b,c,d,hx,hy)
+x, y, Nx, Ny = create_2d_grid(a, b, c, d, hx, hy)
 print(x,y)
 f = 20*np.sin(1.5*x*np.pi+np.pi)*np.sin(np.pi*y)
+before_imshow_2d(x, y, f, SCRIPT)
 plt.imshow(f,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
 plt.title('Source Function $f(x,y)$')
 plt.xlabel('$x$')
@@ -63,12 +64,13 @@ f[1,2:Ny-2]=20*np.sin(1.5*hx*np.pi+np.pi)*np.sin(np.pi*gridpointsy[2:Ny-2]*hy)+u
 f[Nx-1,2:Ny-2]=20*np.sin(1.5*(Nx-1)*hx*np.pi+np.pi)*np.sin(np.pi*gridpointsy[2:Ny-2]*hy)+uright[2:Ny-2]/hx**2
 
 print(np.size(f))
-flexiord=np.reshape(f[1:Nx,1:Ny],newshape=(Nx-1)*(Ny-1),order='F')
+flexiord = flatten_2d_internal(f, Nx, Ny, order='F')
 
 # solving the equation
 
 u=la.spsolve(L,flexiord)
-usol=np.reshape(u,newshape=(Ny-1,Nx-1))
+usol = unflatten_2d_internal(u, Nx, Ny, order='F')
+validate_2d_internal(x, y, usol, Nx, Ny, SCRIPT)
 plt.imshow(usol,extent = [np.min(x) , np.max(x), np.min(y) , np.max(y)],origin='lower',interpolation='none')
 plt.title('Solution  2D-Poisson')
 plt.xlabel('$x$')

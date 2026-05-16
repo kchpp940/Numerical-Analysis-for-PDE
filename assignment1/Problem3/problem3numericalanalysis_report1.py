@@ -5,6 +5,10 @@ Created on Wed Oct  2 09:19:52 2019
 @author: Cristopher Morales Ubal
 """
 
+import runpy
+import os
+runpy.run_path(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '_init_path.py')))
+
 # problema 3
 import numpy as np
 import math
